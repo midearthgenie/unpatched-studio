@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unPatched Studio</title>
+<meta name="description" content="unPatched Studio makes two animated shows: unPatched History and Claude & Co.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://unpatched.studio/">
+<meta property="og:title" content="unPatched Studio">
+<meta property="og:description" content="Two animated shows, one house style: unPatched History and Claude & Co.">
+<meta property="og:image" content="https://unpatched.studio/images/share-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<style>
+  :root {
+    --paper: #f4efe4; --card: #fbf8f1; --line: #d8cfbd; --ink: #2b2620; --muted: #6b604f;
+    --green: #5b8f3f; --green-dark: #47722f; --green-light: #9ccf6c; --green-band: #e3ecd3;
+    --coral: #c9673f; --coral-dark: #a5502f; --coral-band: #f4e4d9;
+    --display: "Arial Black", "Arial Bold", Gadget, sans-serif;
+    --body: Bahnschrift, "DIN Alternate", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(rgba(43, 38, 32, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 38, 32, .045) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.5;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* Top bar */
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; max-width: 1180px; margin: 0 auto; }
+  .bar a { text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; }
+  .bar img { width: 36px; height: 36px; }
+  .bar-mail { color: var(--muted); }
+  .bar-mail:hover { color: var(--ink); }
+
+  /* Wordmark: small tilted green "un", outlined PATCHED, green STUDIO underneath (same build as the banner) */
+  .hero { text-align: center; padding: 36px 0 48px; }
+  .wordmark { display: inline-grid; grid-template-columns: auto auto; align-items: end; margin: 0;
+    font-family: var(--display); font-weight: 900; font-size: clamp(58px, 9vw, 118px); line-height: .92; }
+  .wm-un, .wm-main, .wm-sub { -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; }
+  .wm-un { grid-column: 1; grid-row: 1; font-size: .44em; color: var(--green-light);
+    transform: rotate(-9deg) translate(.1em, -.95em); margin-right: .04em; }
+  .wm-main { grid-column: 2; grid-row: 1; color: #fff; letter-spacing: .01em; }
+  .wm-sub { grid-column: 2; grid-row: 2; justify-self: center; color: var(--green-light); font-size: .6em; letter-spacing: .08em; margin-top: .08em; }
+  .pill { display: inline-block; margin: 26px 0 0; padding: 9px 22px; border-radius: 999px; background: var(--ink); color: var(--paper);
+    font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 15px; }
+
+  /* The two shows */
+  .shows { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .show { background: var(--card); border: 4px solid var(--line); border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; }
+  .stage { position: relative; height: 236px; overflow: hidden; }
+  .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; }
+  .show-green .stage::after { background: var(--green-band); }
+  .show-coral .stage::after { background: var(--coral-band); }
+  .row { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; z-index: 1; }
+  .row img { width: 132px; height: auto; margin: 0 -16px; }
+  .info { padding: 6px 34px 34px; display: flex; flex-direction: column; flex: 1; }
+  .title { font-family: var(--body); font-weight: 700; font-size: 40px; line-height: 1.1; margin: 10px 0 2px; }
+  .kicker { margin: 0 0 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 15px; }
+  .show-green .kicker { color: var(--green); }
+  .show-coral .kicker { color: var(--coral); }
+  .info p { margin: 0 0 12px; }
+  .small { color: var(--muted); font-size: 16px; }
+  .actions { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 14px; border: 3px solid var(--ink); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { background: var(--green-dark); }
+  .btn-coral { background: var(--coral); color: #fff; }
+  .btn-coral:hover { background: var(--coral-dark); }
+  .btn-ghost { background: transparent; }
+  .btn-ghost:hover { background: #fff; }
+  .btn-soon { background: transparent; border: 3px dashed var(--line); color: var(--muted); cursor: default; padding: 12px 16px; }
+
+  /* Contact and footer */
+  .contact { text-align: center; padding: 64px 0 20px; }
+  .contact .kicker { color: var(--muted); }
+  .mail { font-family: var(--display); font-size: clamp(20px, 5.6vw, 52px); text-decoration: none; color: #fff;
+    -webkit-text-stroke: .12em var(--ink); paint-order: stroke fill; }
+  .mail:hover { color: var(--green-light); }
+  footer { text-align: center; padding: 30px 0 46px; color: var(--muted); font-size: 15px; }
+  footer p { margin: 4px 0; }
+  .fine { font-size: 13px; }
+
+  @media (max-width: 860px) {
+    .shows { grid-template-columns: 1fr; }
+    .bar .bar-mail { display: none; }
+    .row img { width: 84px; margin: 0 -9px; }
+    .stage { height: 170px; }
+    .pill { font-size: 12px; letter-spacing: .08em; padding: 8px 16px; }
+  }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <a href="./"><img src="images/icon-cabbage.webp" alt="" width="36" height="36">unpatched.studio</a>
+    <a class="bar-mail" href="mailto:hello@unpatched.studio">hello@unpatched.studio</a>
+  </header>
+
+  <section class="hero wrap">
+    <h1 class="wordmark" aria-label="unPatched Studio">
+      <span class="wm-un" aria-hidden="true">un</span><span class="wm-main" aria-hidden="true">PATCHED</span><span class="wm-sub" aria-hidden="true">STUDIO</span>
+    </h1>
+    <br>
+    <p class="pill">A one-person animation studio · two shows · every frame drawn in code</p>
+  </section>
+
+  <main class="shows wrap">
+    <article class="show show-green">
+      <div class="stage" aria-hidden="true">
+        <div class="row">
+          <img src="images/patch-okra.webp" alt="">
+          <img src="images/patch-tamarind.webp" alt="">
+          <img src="images/patch-cicero.webp" alt="">
+          <img src="images/patch-lychee.webp" alt="">
+          <img src="images/patch-kale9.webp" alt="">
+        </div>
+      </div>
+      <div class="info">
+        <h2 class="title">unPatched History</h2>
+        <p class="kicker">Animated history</p>
+        <p>History's biggest moments, as witnessed by the Patch family: cabbage merchants who always lose the cart.</p>
+        <p class="small">For teens and adults. Dry, deadpan, and the facts are checked.</p>
+        <div class="actions">
+          <!-- When the channel link exists, use: <a class="btn btn-green" href="CHANNEL-LINK">Watch on YouTube</a> -->
+          <span class="btn btn-soon">YouTube: coming soon</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="show show-coral">
+      <div class="stage" aria-hidden="true">
+        <div class="row">
+          <img src="images/staff-haiku.webp" alt="">
+          <img src="images/staff-sonnet.webp" alt="">
+          <img src="images/staff-opus.webp" alt="">
+          <img src="images/staff-fable.webp" alt="">
+          <img src="images/staff-librarian.webp" alt="">
+        </div>
+      </div>
+      <div class="info">
+        <h2 class="title">Claude &amp; Co.</h2>
+        <p class="kicker">Animated explainers</p>
+        <p>A field guide to Claude Code, told as a company.</p>
+        <p class="small">Free videos from beginner to advanced, plus a free guide and cheat sheet.</p>
+        <div class="actions">
+          <!-- When the links exist, use: <a class="btn btn-coral" href="CHANNEL-LINK">Watch on YouTube</a>  and  <a class="btn btn-ghost" href="GUIDE-LINK">Get the free guide</a> -->
+          <span class="btn btn-soon">YouTube: coming soon</span>
+          <span class="btn btn-soon">Free guide: coming soon</span>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <section class="contact wrap" id="hello">
+    <p class="kicker">Business, press, or just saying hello</p>
+    <a class="mail" href="mailto:hello@unpatched.studio">hello@unpatched.studio</a>
+  </section>
+
+  <footer class="wrap">
+    <p>© 2026 unPatched Studio</p>
+    <p class="fine">Claude &amp; Co. is an independent series. It isn't made, endorsed or sponsored by Anthropic. "Claude" is a trademark of Anthropic.</p>
+  </footer>
+</body>
+</html>
