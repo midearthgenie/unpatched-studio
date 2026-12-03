@@ -11,22 +11,43 @@
 <meta property="og:description" content="Two animated shows, one house style: unPatched History and Claude & Co.">
 <meta property="og:image" content="https://unpatched.studio/images/share-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4">
 <link rel="icon" type="image/png" href="images/favicon.png">
+<script>
+  // Pick the theme before the page draws, so it never flashes the wrong colors.
+  // A choice saved by the toggle wins; otherwise follow the visitor's device setting.
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = saved ? saved === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+</script>
 <style>
   :root {
+    color-scheme: light;
     --paper: #f4efe4; --card: #fbf8f1; --line: #d8cfbd; --ink: #2b2620; --muted: #6b604f;
-    --green: #5b8f3f; --green-dark: #47722f; --green-light: #9ccf6c; --green-band: #e3ecd3;
-    --coral: #c9673f; --coral-dark: #a5502f; --coral-band: #f4e4d9;
+    --outline: #2b2620; --grid: rgba(43, 38, 32, .045); --hover: #fff;
+    --green: #5b8f3f; --green-dark: #47722f; --green-light: #9ccf6c; --green-band: #e3ecd3; --green-text: #5b8f3f;
+    --coral: #c9673f; --coral-dark: #a5502f; --coral-band: #f4e4d9; --coral-text: #c9673f;
     --display: "Arial Black", "Arial Bold", Gadget, sans-serif;
     --body: Bahnschrift, "DIN Alternate", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  /* Dark theme, look C "Charcoal" (picked 2026-12-02): plain near-black and gray. Cartoon outlines (wordmark, buttons) stay dark. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #131313; --card: #1f1f1f; --line: #363636; --ink: #f1f1f1; --muted: #ababab;
+    --outline: #000; --grid: rgba(255, 255, 255, .03); --hover: rgba(255, 255, 255, .08);
+    --green-band: #26321f; --green-text: #93c86c;
+    --coral-band: #3b2720; --coral-text: #e88c64;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     background-color: var(--paper);
     background-image:
-      linear-gradient(rgba(43, 38, 32, .045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(43, 38, 32, .045) 1px, transparent 1px);
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
     background-size: 40px 40px;
     color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.5;
   }
@@ -37,14 +58,26 @@
   .bar { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; max-width: 1180px; margin: 0 auto; }
   .bar a { text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; }
   .bar img { width: 36px; height: 36px; }
+  .bar-end { display: flex; align-items: center; gap: 18px; }
   .bar-mail { color: var(--muted); }
   .bar-mail:hover { color: var(--ink); }
+
+  /* Light / dark toggle: shows the moon in light mode, the sun in dark mode */
+  .theme-toggle { width: 44px; height: 44px; margin: -4px 0; /* big enough to tap, without making the bar taller */
+    padding: 0; border-radius: 50%; border: 3px solid var(--line); background: var(--card);
+    color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .theme-toggle:focus-visible { outline: 3px solid var(--green-light); outline-offset: 2px; }
+  .theme-toggle svg { width: 22px; height: 22px; }
+  .icon-sun, :root[data-theme="dark"] .icon-moon { display: none; }
+  :root[data-theme="dark"] .icon-sun { display: block; }
+  html:not([data-theme]) .theme-toggle { display: none; } /* no JavaScript: no toggle */
 
   /* Wordmark: small tilted green "un", outlined PATCHED, green STUDIO underneath (same build as the banner) */
   .hero { text-align: center; padding: 36px 0 48px; }
   .wordmark { display: inline-grid; grid-template-columns: auto auto; align-items: end; margin: 0;
     font-family: var(--display); font-weight: 900; font-size: clamp(58px, 9vw, 118px); line-height: .92; }
-  .wm-un, .wm-main, .wm-sub { -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; }
+  .wm-un, .wm-main, .wm-sub { -webkit-text-stroke: .13em var(--outline); paint-order: stroke fill; }
   .wm-un { grid-column: 1; grid-row: 1; font-size: .44em; color: var(--green-light);
     transform: rotate(-9deg) translate(.1em, -.95em); margin-right: .04em; }
   .wm-main { grid-column: 2; grid-row: 1; color: #fff; letter-spacing: .01em; }
@@ -64,29 +97,34 @@
   .info { padding: 6px 34px 34px; display: flex; flex-direction: column; flex: 1; }
   .title { font-family: var(--body); font-weight: 700; font-size: 40px; line-height: 1.1; margin: 10px 0 2px; }
   .kicker { margin: 0 0 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 15px; }
-  .show-green .kicker { color: var(--green); }
-  .show-coral .kicker { color: var(--coral); }
+  .show-green .kicker { color: var(--green-text); }
+  .show-coral .kicker { color: var(--coral-text); }
   .info p { margin: 0 0 12px; }
   .small { color: var(--muted); font-size: 16px; }
   .actions { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn { display: inline-block; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 14px; border: 3px solid var(--ink); }
+  .btn { display: inline-block; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 14px; border: 3px solid var(--outline); }
   .btn-green { background: var(--green); color: #fff; }
   .btn-green:hover { background: var(--green-dark); }
   .btn-coral { background: var(--coral); color: #fff; }
   .btn-coral:hover { background: var(--coral-dark); }
-  .btn-ghost { background: transparent; }
-  .btn-ghost:hover { background: #fff; }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .btn-ghost:hover { background: var(--hover); }
   .btn-soon { background: transparent; border: 3px dashed var(--line); color: var(--muted); cursor: default; padding: 12px 16px; }
 
   /* Contact and footer */
   .contact { text-align: center; padding: 64px 0 20px; }
   .contact .kicker { color: var(--muted); }
   .mail { font-family: var(--display); font-size: clamp(20px, 5.6vw, 52px); text-decoration: none; color: #fff;
-    -webkit-text-stroke: .12em var(--ink); paint-order: stroke fill; }
+    -webkit-text-stroke: .12em var(--outline); paint-order: stroke fill; }
   .mail:hover { color: var(--green-light); }
   footer { text-align: center; padding: 30px 0 46px; color: var(--muted); font-size: 15px; }
   footer p { margin: 4px 0; }
   .fine { font-size: 13px; }
+
+  /* A soft fade when someone flips the toggle (skipped for people who turn motion off) */
+  @media (prefers-reduced-motion: no-preference) {
+    body, .show, .stage::after, .pill, .btn, .theme-toggle { transition: background-color .3s ease, color .3s ease, border-color .3s ease; }
+  }
 
   @media (max-width: 860px) {
     .shows { grid-template-columns: 1fr; }
@@ -100,7 +138,13 @@
 <body>
   <header class="bar">
     <a href="./"><img src="images/icon-cabbage.webp" alt="" width="36" height="36">unpatched.studio</a>
-    <a class="bar-mail" href="mailto:hello@unpatched.studio">hello@unpatched.studio</a>
+    <div class="bar-end">
+      <a class="bar-mail" href="mailto:hello@unpatched.studio">hello@unpatched.studio</a>
+      <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.3" fill="currentColor" stroke="none"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/></svg>
+      </button>
+    </div>
   </header>
 
   <section class="hero wrap">
@@ -166,5 +210,34 @@
     <p>© 2026 unPatched Studio</p>
     <p class="fine">Claude &amp; Co. is an independent series. It isn't made, endorsed or sponsored by Anthropic. "Claude" is a trademark of Anthropic.</p>
   </footer>
+
+  <script>
+    // The sun/moon button: flip the theme and remember the choice on this device.
+    (function () {
+      var root = document.documentElement;
+      var btn = document.querySelector('.theme-toggle');
+      var barColor = document.querySelector('meta[name="theme-color"]');
+      function show(theme) {
+        var dark = theme === 'dark';
+        root.setAttribute('data-theme', theme);
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        btn.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+        barColor.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
+      }
+      function saved() { try { return localStorage.getItem('theme'); } catch (e) { return null; } }
+      show(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        show(next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+      // Until the visitor presses the toggle, follow their device if it switches (for example, dark mode at sunset).
+      if (window.matchMedia) {
+        var device = matchMedia('(prefers-color-scheme: dark)');
+        var follow = function (e) { if (!saved()) show(e.matches ? 'dark' : 'light'); };
+        if (device.addEventListener) device.addEventListener('change', follow); else if (device.addListener) device.addListener(follow);
+      }
+    })();
+  </script>
 </body>
 </html>
