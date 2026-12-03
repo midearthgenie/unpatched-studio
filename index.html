@@ -23,6 +23,9 @@
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   })();
 </script>
+<!-- The moving cards (motion.js) start fetching the banner strip right away -->
+<link rel="preload" href="images/banner-strip.webp" as="image" type="image/webp">
+<script src="motion.js" defer></script>
 <style>
   :root {
     color-scheme: light;
@@ -93,7 +96,8 @@
   .show-green .stage::after { background: var(--green-band); }
   .show-coral .stage::after { background: var(--coral-band); }
   .row { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; z-index: 1; }
-  .row img { width: 132px; height: auto; margin: 0 -16px; }
+  .row img { width: 132px; height: auto; margin: 0 -16px; } /* the still row, for browsers without JavaScript */
+  .motion { position: absolute; inset: 0; display: block; width: 100%; height: 100%; z-index: 1; } /* drawn by motion.js */
   .info { padding: 6px 34px 34px; display: flex; flex-direction: column; flex: 1; }
   .title { font-family: var(--body); font-weight: 700; font-size: 40px; line-height: 1.1; margin: 10px 0 2px; }
   .kicker { margin: 0 0 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 15px; }
@@ -158,13 +162,14 @@
   <main class="shows wrap">
     <article class="show show-green">
       <div class="stage" aria-hidden="true">
-        <div class="row">
+        <canvas class="motion" data-motion="uh"></canvas> <!-- pans along the banner's timeline -->
+        <noscript><div class="row">
           <img src="images/patch-okra.webp" alt="">
           <img src="images/patch-tamarind.webp" alt="">
           <img src="images/patch-cicero.webp" alt="">
           <img src="images/patch-lychee.webp" alt="">
           <img src="images/patch-kale9.webp" alt="">
-        </div>
+        </div></noscript>
       </div>
       <div class="info">
         <h2 class="title">unPatched History</h2>
@@ -179,13 +184,14 @@
 
     <article class="show show-coral">
       <div class="stage" aria-hidden="true">
-        <div class="row">
+        <canvas class="motion" data-motion="cc"></canvas> <!-- the staff clock in at the terminal, one at a time -->
+        <noscript><div class="row">
           <img src="images/staff-haiku.webp" alt="">
           <img src="images/staff-sonnet.webp" alt="">
           <img src="images/staff-opus.webp" alt="">
           <img src="images/staff-fable.webp" alt="">
           <img src="images/staff-librarian.webp" alt="">
-        </div>
+        </div></noscript>
       </div>
       <div class="info">
         <h2 class="title">Claude &amp; Co.</h2>
