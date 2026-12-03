@@ -267,4 +267,9 @@
     restart() { clock = 0; },
   };
   document.querySelectorAll('canvas[data-motion]').forEach(c => mount(c, c.getAttribute('data-motion')));
+
+  // A second after the page has loaded, fetch the other staff pictures quietly, so nobody pops in late when the card
+  // scrolls into view (on phones it starts below the screen). Skipped when motion is off: the still only needs Fable.
+  const prefetch = () => setTimeout(() => { if (!reduce.matches) STAFF.forEach((s, i) => staffPic(i)); }, 1000);
+  if (document.readyState === 'complete') prefetch(); else window.addEventListener('load', prefetch);
 })();
