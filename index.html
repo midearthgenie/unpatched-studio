@@ -113,6 +113,12 @@
   .btn-coral:hover { background: var(--coral-dark); }
   .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
   .btn-ghost:hover { background: var(--hover); }
+  .socials { display: flex; gap: 10px; margin-top: 14px; }
+  .social { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--line); background: var(--card);
+    color: var(--ink); display: inline-grid; place-items: center; }
+  .social:hover { border-color: var(--green); color: var(--green-text); }
+  .social:focus-visible { outline: 3px solid var(--green-light); outline-offset: 2px; }
+  .social svg { width: 22px; height: 22px; }
   .btn-soon { background: transparent; border: 3px dashed var(--line); color: var(--muted); cursor: default; padding: 12px 16px; }
 
   /* Contact and footer */
@@ -178,6 +184,11 @@
         <p class="small">For teens and adults. Dry, deadpan, and the facts are checked.</p>
         <div class="actions">
           <a class="btn btn-green" href="https://www.youtube.com/@unpatched-history">Watch on YouTube</a>
+        </div>
+        <div class="socials">
+          <a class="social" href="https://www.instagram.com/unpatched.history/" aria-label="unPatched History on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+          <a class="social" href="https://www.tiktok.com/@unpatched.history" aria-label="unPatched History on TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.6 3h-3.2v12.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.2 6.2 0 1 0 5.2 6.1V9.1a7.6 7.6 0 0 0 4.4 1.4V7.3a4.4 4.4 0 0 1-4.4-4.3Z"/></svg></a>
+          <a class="social" href="https://www.facebook.com/profile.php?id=61597228306499" aria-label="unPatched History on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3.1Z"/></svg></a>
         </div>
       </div>
     </article>
