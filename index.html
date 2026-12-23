@@ -23,8 +23,8 @@
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   })();
 </script>
-<!-- The moving cards (motion.js) start fetching the banner strip right away -->
-<link rel="preload" href="images/banner-strip.webp" as="image" type="image/webp">
+<!-- The moving cards (motion.js) start fetching the lost cart report's first picture right away; its film follows after the page has loaded -->
+<link rel="preload" href="images/lost-cart-start.webp" as="image" type="image/webp">
 <script src="motion.js" defer></script>
 <style>
   :root {
@@ -77,16 +77,36 @@
   html:not([data-theme]) .theme-toggle { display: none; } /* no JavaScript: no toggle */
 
   /* Wordmark: small tilted green "un", outlined PATCHED, green STUDIO underneath (same build as the banner) */
-  .hero { text-align: center; padding: 36px 0 48px; }
+  .hero { text-align: center; padding-top: 36px; padding-bottom: 48px; }
   .wordmark { display: inline-grid; grid-template-columns: auto auto; align-items: end; margin: 0;
-    font-family: var(--display); font-weight: 900; font-size: clamp(58px, 9vw, 118px); line-height: .92; }
+    font-family: var(--display); font-weight: 900; font-size: min(14.9vw, clamp(58px, 9vw, 118px)); line-height: .92; }
   .wm-un, .wm-main, .wm-sub { -webkit-text-stroke: .13em var(--outline); paint-order: stroke fill; }
   .wm-un { grid-column: 1; grid-row: 1; font-size: .44em; color: var(--green-light);
     transform: rotate(-9deg) translate(.1em, -.95em); margin-right: .04em; }
   .wm-main { grid-column: 2; grid-row: 1; color: #fff; letter-spacing: .01em; }
   .wm-sub { grid-column: 2; grid-row: 2; justify-self: center; color: var(--green-light); font-size: .6em; letter-spacing: .08em; margin-top: .08em; }
-  .pill { display: inline-block; margin: 26px 0 0; padding: 9px 22px; border-radius: 999px; background: var(--ink); color: var(--paper);
+  .pill { display: inline-block; text-wrap: balance; margin: 26px 0 0; padding: 9px 22px; border-radius: 999px; background: var(--ink); color: var(--paper);
     font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 15px; }
+
+  /* Start here: three Shorts on the left, one long video on the right. The gap inside .covers (2.54% of its width) is what
+     makes three 9:16 covers exactly as tall as one 16:9 cover, at any screen size. */
+  .watch { padding-bottom: 44px; }
+  .watch h2 { font-weight: 700; font-size: 40px; line-height: 1.1; margin: 0 0 18px; text-align: center; }
+  .watch-halves { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .watch .kicker { margin: 0 0 10px; font-size: 18px; letter-spacing: .03em; text-transform: none; }
+  .covers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.54%; }
+  .covers.wide { grid-template-columns: minmax(0, 1fr); }
+  .cover { display: block; text-decoration: none; font-weight: 700; line-height: 1.25; }
+  .cover-pic { display: block; position: relative; aspect-ratio: 9 / 16; border: 4px solid var(--outline); border-radius: 18px; overflow: hidden; margin-bottom: 10px; background: var(--card); }
+  .wide .cover-pic { aspect-ratio: 16 / 9; }
+  .cover-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-time { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px;
+    border-radius: 999px; background: #2b2620; color: #fff; font-size: 15px; line-height: 1.4; }
+  .cover-time svg { width: 11px; height: 12px; }
+  .tone-green { color: var(--green-text); } .tone-coral { color: var(--coral-text); }
+  .cover:hover .cover-pic { border-color: var(--green); }
+  .wide .cover:hover .cover-pic { border-color: var(--coral); }
+  .cover:focus-visible { outline: 3px solid var(--green-light); outline-offset: 4px; border-radius: 18px; }
 
   /* The two shows */
   .shows { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
@@ -119,30 +139,38 @@
   .social:hover { border-color: var(--green); color: var(--green-text); }
   .social:focus-visible { outline: 3px solid var(--green-light); outline-offset: 2px; }
   .social svg { width: 22px; height: 22px; }
-  .btn-soon { background: transparent; border: 3px dashed var(--line); color: var(--muted); cursor: default; padding: 12px 16px; }
 
   /* Contact and footer */
-  .contact { text-align: center; padding: 64px 0 20px; }
-  .contact .kicker { color: var(--muted); }
+  .contact { text-align: center; padding-top: 64px; padding-bottom: 20px; }
+  .contact .kicker { color: var(--muted); text-wrap: balance; }
   .mail { font-family: var(--display); font-size: clamp(20px, 5.6vw, 52px); text-decoration: none; color: #fff;
     -webkit-text-stroke: .12em var(--outline); paint-order: stroke fill; }
   .mail:hover { color: var(--green-light); }
-  footer { text-align: center; padding: 30px 0 46px; color: var(--muted); font-size: 15px; }
+  footer { text-align: center; padding-top: 30px; padding-bottom: 46px; color: var(--muted); font-size: 15px; }
   footer p { margin: 4px 0; }
   .fine { font-size: 13px; }
 
   /* A soft fade when someone flips the toggle (skipped for people who turn motion off) */
   @media (prefers-reduced-motion: no-preference) {
     body, .show, .stage::after, .pill, .btn, .theme-toggle { transition: background-color .3s ease, color .3s ease, border-color .3s ease; }
+    .cover-pic { transition: transform .18s ease, border-color .18s ease; }
+    .cover:hover .cover-pic { transform: translateY(-5px); }
   }
 
   @media (max-width: 860px) {
+    .wrap { padding-left: 20px; padding-right: 20px; }
     .shows { grid-template-columns: 1fr; }
     .bar .bar-mail { display: none; }
     .row img { width: 84px; margin: 0 -9px; }
     .stage { height: 170px; }
+    .cover { font-size: 15px; }
+    .wide .cover { font-size: 18px; }
+    .cover-pic { border-width: 3px; border-radius: 14px; }
+    .cover-time { right: 6px; bottom: 6px; font-size: 13px; padding: 2px 8px 2px 7px; }
     .pill { font-size: 12px; letter-spacing: .08em; padding: 8px 16px; }
   }
+  @media (min-width: 600px) and (max-width: 860px) { .show-green .stage { height: 236px; } } /* one wide card per row: the painted scenes need the height, or people lose the tops of their heads */
+  @media (max-width: 640px) { .watch-halves { grid-template-columns: 1fr; } } /* tablets keep the two halves side by side */
 </style>
 </head>
 <body>
@@ -162,13 +190,46 @@
       <span class="wm-un" aria-hidden="true">un</span><span class="wm-main" aria-hidden="true">PATCHED</span><span class="wm-sub" aria-hidden="true">STUDIO</span>
     </h1>
     <br>
-    <p class="pill">A one-person animation studio · two shows · every frame drawn in code</p>
+    <p class="pill">One person. Two shows. No surviving cabbage carts.</p>
   </section>
 
-  <main class="shows wrap">
+  <main>
+  <section class="watch wrap" aria-labelledby="start">
+    <h2 id="start">Start here</h2>
+    <div class="watch-halves">
+      <div>
+        <p class="kicker tone-green">unPatched History</p>
+        <div class="covers">
+          <a class="cover" href="https://www.youtube.com/shorts/lUiDtKXG8hI">
+            <span class="cover-pic"><img src="images/watch-cat.webp" width="400" height="711" alt="A sweating archer takes aim, with a very calm cat in the way" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="1 minute 22 seconds">1:22</span></span></span>
+            Would You Shoot the Cat?
+          </a>
+          <a class="cover" href="https://www.youtube.com/shorts/LouIHN8fHzs">
+            <span class="cover-pic"><img src="images/watch-dancing-plague.webp" width="400" height="711" alt="Sauerkraut Patch, unimpressed, next to a drum" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="1 minute 11 seconds">1:11</span></span></span>
+            The Dancing Plague Was Real
+          </a>
+          <a class="cover" href="https://www.youtube.com/shorts/NdowWWv0Ju0">
+            <span class="cover-pic"><img src="images/watch-roman-empire.webp" width="400" height="711" alt="A rich Roman shouting a bid with his hand in the air" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="1 minute 42 seconds">1:42</span></span></span>
+            You Just Bought the Roman Empire
+          </a>
+        </div>
+      </div>
+      <div>
+        <p class="kicker tone-coral">Claude &amp; Co.</p>
+        <div class="covers wide">
+          <a class="cover" href="https://www.youtube.com/watch?v=wJP5adXon5c">
+            <span class="cover-pic"><img src="images/watch-typo.webp" width="1100" height="619" alt="My Claude bill: Sonnet stares as Fable fixes one typo, next to a very long invoice" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="8 minutes 14 seconds">8:14</span></span></span>
+            The Most Expensive Way to Fix a Typo
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shows wrap" aria-label="The two shows">
     <article class="show show-green">
       <div class="stage" aria-hidden="true">
-        <canvas class="motion" data-motion="uh"></canvas> <!-- pans along the banner's timeline -->
+        <canvas class="motion" data-motion="uh"></canvas> <!-- the lost cart report -->
         <noscript><div class="row">
           <img src="images/patch-okra.webp" alt="">
           <img src="images/patch-tamarind.webp" alt="">
@@ -208,14 +269,13 @@
         <h2 class="title">Claude &amp; Co.</h2>
         <p class="kicker">Animated explainers</p>
         <p>A field guide to Claude Code, told as a company.</p>
-        <p class="small">Free videos from beginner to advanced, plus a free guide and cheat sheet.</p>
+        <p class="small">Free videos in plain English. First up: who to hire.</p>
         <div class="actions">
-          <!-- When the links exist, use: <a class="btn btn-coral" href="CHANNEL-LINK">Watch on YouTube</a>  and  <a class="btn btn-ghost" href="GUIDE-LINK">Get the free guide</a> -->
-          <span class="btn btn-soon">YouTube: coming soon</span>
-          <span class="btn btn-soon">Free guide: coming soon</span>
+          <a class="btn btn-coral" href="https://www.youtube.com/@ClaudeAndCompany">Watch on YouTube</a>
         </div>
       </div>
     </article>
+  </section>
   </main>
 
   <section class="contact wrap" id="hello">

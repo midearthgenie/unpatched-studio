@@ -1,8 +1,8 @@
 // The moving pictures at the top of the two show cards on unpatched.studio.
-// Picked 2026-12-02 from three options per card (the drafts: ../drafts/motion-options.html and ../drafts/motion.js).
-//   unPatched History, "there and back": a slow pan along the YouTube banner's timeline, 2560 BC to 2387 AD and back.
-//   Claude & Co., "clocked in by the terminal": the terminal types who is clocking in, then prints them onto the stage.
-// Every frame is a pure function of time that repeats exactly, so each loop ends on its own first frame.
+//   unPatched History, "lost cart report" (picked 2026-12-22): a painted scene on the left, and on the right a report that types itself, with a stamp and a photo.
+//   Claude & Co., "clocked in by the terminal" (picked 2026-12-02): the terminal types who is clocking in, then prints them onto the stage.
+// Every frame is a pure function of time that repeats exactly, so each loop ends on its own first frame. The painted scenes are a small film without
+// sound (images/lost-carts.mp4); the report beside them always goes by the film's own clock, so the two halves can't drift apart.
 // People who turn motion off on their device see a still picture, and nothing is drawn while a card is off screen.
 // Each card is a <canvas class="motion" data-motion="uh"> (or "cc") inside its stage.
 (function () {
@@ -116,37 +116,136 @@
   }
 
   // =====================================================================================================
-  // unPatched History: there and back along the YouTube banner's timeline
-  // banner-strip.webp = rows 510-1050 of the approved banner v4 (the wordmark, every Patch and the year tags)
+  // unPatched History: the lost cart report. Four Patches, four carts, 4.5 s each, then the next page slides up
   // =====================================================================================================
-  const UH_T = 64, HOLD = 2; // 30 s each way, with a 2 s rest at each end
-  function thereAndBack(t) {
-    const half = UH_T / 2, pan = half - HOLD;
-    t = mod(t, UH_T);
-    if (t < HOLD) return 0;
-    if (t < half) return sine((t - HOLD) / pan);
-    if (t < half + HOLD) return 1;
-    return 1 - sine((t - half - HOLD) / pan);
+  const CASES = [ // the words on the report: change them here. Each "~" is a short wait while typing
+    { when: '218 BC, Italy', who: 'Cicero Patch', why: ['Cause of loss:', 'startled donkey.'], photo: 'witness-cicero.webp' },
+    { when: '1000 AD, Norway', who: 'Rutabaga Patch', why: ['Cause of loss:', 'took it on a boat.', '~~~~~~~~~~~~Once.'] },
+    { when: '1324 AD, Mali', who: 'Tamarind Patch', why: ['Cause of loss:', 'joined a caravan', 'without him.'] },
+    { when: '1518 AD, Strasbourg', who: 'Sauerkraut Patch', why: ['Cause of loss:', 'danced on.'], photo: 'witness-sauerkraut.webp' },
+  ];
+  const PAGE = 4.5, TURN = 0.3, UH_T = CASES.length * PAGE; // the same numbers stand in the film's own script
+  const FILM_W = 610, FILM_H = 472, FILM_START = 0.2;       // the film begins 0.2 s into the first page, a calm moment
+  const TYPE_FROM = 0.35, TYPE_SPEED = 34, PHOTO_AT = 2.35, STAMP_AT = 3.0;
+  const RED = '#b3372a', PENCIL = '#2b2420';
+  // How the card is divided: the scene gets the room the report doesn't need. Text never goes under 11 px, so on a phone the scene is trimmed at its sides. A scene wider than 1.83 times its height would cut off heads, so there the report grows instead.
+  function uhLayout(W, H) {
+    const small = H < 200, rw = Math.round(Math.max(clamp(W * 0.435, 150, 250), W - 1.83 * H)), pw = W - rw, k = Math.max(pw / FILM_W, H / FILM_H);
+    const sw = pw / k, sh = H / k;
+    return { small, rw, pw, k, sx: (FILM_W - sw) * 0.33, sy: (FILM_H - sh) * 0.96, sw, sh, pad: small ? 10 : 14 };
   }
-  function drawUH(st, t) {
-    const { canvas, ctx, W, H } = st, band = pic('banner-strip.webp');
+  // The largest size up to px at which the text still fits in w
+  function fit(ctx, text, weight, px, family, w) {
+    ctx.font = weight + px + 'px ' + family;
+    const need = ctx.measureText(text).width;
+    if (need > w) ctx.font = weight + Math.floor(px * w / need * 10) / 10 + 'px ' + family;
+  }
+  function drawReport(ctx, L, x, H, i, t, dark, probe) { // page i of the report, t seconds after it landed
+    const c = CASES[i], s = L.small, w = L.rw, inner = w - 2 * L.pad, x0 = x + L.pad;
+    ctx.fillStyle = dark ? '#eaddbd' : '#f3e8cd'; ctx.fillRect(x, 0, w, H);
+    const step = s ? 14.5 : 19.5, first = s ? 38 : 53; // where the first typed line stands
+    ctx.fillStyle = 'rgba(120,90,50,.2)';
+    for (let y = first + 4.5; y < H; y += step) ctx.fillRect(x + L.pad - 4, Math.round(y), w - 2 * L.pad + 8, 1);
+    ctx.fillStyle = PENCIL; fit(ctx, 'LOST CART REPORT', '700 ', s ? 13.5 : 18, 'Bahnschrift, "DIN Alternate", "Segoe UI", "Helvetica Neue", Arial, sans-serif', inner);
+    ctx.fillText('LOST CART REPORT', x0, s ? 18 : 27);
+    ctx.fillStyle = RED; ctx.fillRect(x0, s ? 23 : 33.5, Math.min(inner, ctx.measureText('LOST CART REPORT').width), s ? 2 : 2.5);
+    // the typed lines
+    const lines = [[c.when, '', s ? 11 : 13, '#66553f'], [c.who, '700 ', s ? 12.5 : 15.5, PENCIL], ...c.why.map(v => [v, '', s ? 11 : 13, PENCIL])];
+    let n = Math.floor((t - TYPE_FROM) * TYPE_SPEED), bottom = 0;
+    lines.forEach(([raw, weight, px, colour], j) => {
+      const text = raw.replace(/~/g, ''), y = first + step * (j + (j > 1 ? 1 : 0)); // an empty line before the cause
+      bottom = y;
+      if (n <= 0) return;
+      fit(ctx, text, weight, px, MONO, inner - 6);
+      const now = raw.slice(0, n).replace(/~/g, '');
+      ctx.fillStyle = colour; ctx.fillText(now, x0, y);
+      if (n < raw.length) ctx.fillRect(x0 + ctx.measureText(now).width + 1.5, y - px * 0.78, px * 0.5, px * 0.95);
+      if (probe) probe.text.push({ now, x: x0, y, w: ctx.measureText(now).width, font: ctx.font });
+      n -= raw.length;
+    });
+    // the witness photo, bottom right
+    const free = H - bottom - (s ? 7 : 9), side = c.photo ? Math.min(free - (s ? 6 : 12), w * 0.40) : 0;
+    if (c.photo) {
+      const im = pic(c.photo), k = smooth((t - PHOTO_AT) / 0.22); // asked for early, so it is here in time
+      if (k > 0) {
+        const cx = x + w - L.pad - side / 2 + 2, cy = bottom + (s ? 7 : 9) + side / 2 + (1 - k) * (free + 20), b = side * 0.07;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(0.06);
+        ctx.fillStyle = 'rgba(40,25,10,.22)'; ctx.fillRect(-side / 2 + 1.5, -side / 2 + 2.5, side, side);
+        ctx.fillStyle = '#fdfaf2'; ctx.fillRect(-side / 2, -side / 2, side, side);
+        if (ready(im)) ctx.drawImage(im, -side / 2 + b, -side / 2 + b, side - 2 * b, (side - 2 * b) * im.naturalHeight / im.naturalWidth);
+        ctx.restore();
+        if (probe) probe.photo = { x0: cx - side / 2, x1: cx + side / 2, y0: cy - side / 2, y1: cy + side / 2 };
+      }
+    }
+    // the stamp
+    const z = clamp((t - STAMP_AT) / 0.14, 0, 1);
+    if (z > 0) {
+      const room = w - 2 * L.pad - side - (side ? 8 : 0), size = Math.min(s ? 21 : 30, room / 3.4);
+      const cx = x0 + (side ? room / 2 : inner / 2), cy = bottom + (H - bottom) * 0.52, scale = lerp(2.1, 1, z * z);
+      ctx.save(); ctx.beginPath(); ctx.rect(x, 0, w, H); ctx.clip(); // it comes down onto the paper, never onto the scene
+      ctx.translate(cx, cy); ctx.rotate(-0.14); ctx.scale(scale, scale); ctx.globalAlpha = lerp(0.2, 0.92, z);
+      ctx.font = '900 ' + size + 'px "Arial Black", "Arial Bold", Gadget, sans-serif'; ctx.fillStyle = ctx.strokeStyle = RED; ctx.lineWidth = size * 0.13;
+      const tw = ctx.measureText('LOST').width, bw = tw + size * 0.55, bh = size * 1.36;
+      ctx.strokeRect(-bw / 2, -bh / 2, bw, bh); ctx.fillText('LOST', -tw / 2, size * 0.36);
+      ctx.restore();
+      if (probe) probe.stamp = { x0: cx - bw / 2, x1: cx + bw / 2, y0: cy - bh / 2, y1: cy + bh / 2 };
+    }
+  }
+  function drawUH(st, time) {
+    const { canvas, ctx, W, H } = st, t = mod(time, UH_T), i = Math.floor(t / PAGE), k = t - i * PAGE, L = uhLayout(W, H), film = st.film;
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark', probe = { t, page: i, text: [], layout: L };
+    const live = filmClock(st) !== null, still = pic(Math.abs(t - STILL.uh) < 0.01 ? 'lost-cart-still.webp' : 'lost-cart-start.webp');
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (!ready(band)) return; // until the picture arrives, the card's own colours show
-    const BW = band.naturalWidth, BH = band.naturalHeight;
-    let sw = BH * W / H, sh = BH;
-    if (sw > BW) { sw = BW; sh = BW * H / W; } // a very wide card: the whole strip, with a little less sky
-    const sx = (BW - sw) * thereAndBack(t), sy = BH - sh;
     ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(band, sx, sy, sw, sh, 0, 0, W, H);
-    st.probe = { sx, sy, sw, sh };
+    if (live) ctx.drawImage(film, L.sx, L.sy, L.sw, L.sh, 0, 0, L.pw, H);
+    else if (ready(still)) ctx.drawImage(still, L.sx, L.sy, L.sw, L.sh, 0, 0, L.pw, H);
+    else { ctx.fillStyle = '#7d5a4a'; ctx.fillRect(0, 0, L.pw, H); } // until the picture arrives: the street's own brown
+    drawReport(ctx, L, L.pw, H, i, k, dark, probe);
+    const left = PAGE - k;
+    if (left < TURN - 1e-6) { // the next page slides up, exactly as the film's next scene does
+      const y = (FILM_H * (1 - smooth(1 - left / TURN)) - L.sy) * L.k;
+      ctx.save(); ctx.beginPath(); ctx.rect(L.pw, Math.max(0, y), L.rw, H); ctx.clip(); ctx.translate(0, y);
+      drawReport(ctx, L, L.pw, H, (i + 1) % CASES.length, -left, dark, null);
+      ctx.restore();
+      ctx.fillStyle = PENCIL; ctx.fillRect(L.pw, y - 3 * L.k, L.rw, 6 * L.k);
+      probe.turn = y;
+    }
+    ctx.fillStyle = PENCIL; ctx.fillRect(L.pw - 1.5, 0, 3, H); // the line between the two halves
+    probe.live = live; st.probe = probe;
+  }
+  // The film: fetched only when the card is near the screen and the page has finished loading; no film for people who turn motion off or save data
+  function filmClock(st) { // the time of the film's picture that is showing, or null when a still picture stands in
+    return fixed === null && !reduce.matches && !st.refused && st.film && st.filmAt !== undefined && st.film.readyState >= 2 ? mod(st.filmAt + FILM_START + 0.0005, UH_T) : null;
+  }
+  function startFilm(st) {
+    if (st.film || reduce.matches || (navigator.connection && navigator.connection.saveData)) return;
+    const v = st.film = document.createElement('video');
+    v.muted = v.defaultMuted = v.playsInline = v.loop = true; v.preload = 'auto'; v.tabIndex = -1;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0'; // behind the canvas, which shows its pictures
+    v.onerror = () => { st.refused = true; draw(st); }; // the film can't be fetched: the still stands in
+    v.src = HERE + 'images/lost-carts.mp4';
+    if (v.requestVideoFrameCallback) {
+      const next = (now, meta) => { st.filmSeen = performance.now(); st.filmAt = meta.mediaTime; draw(st); v.requestVideoFrameCallback(next); };
+      v.requestVideoFrameCallback(next);
+    }
+    st.filmSeen = performance.now(); // older browsers, and any that go quiet: tick() reads the film's clock instead
+    st.canvas.parentNode.insertBefore(v, st.canvas);
+    runFilm(st);
+  }
+  function runFilm(st) {
+    if (!st.film) return;
+    if (!st.visible || reduce.matches) { st.film.pause(); return; }
+    const p = st.film.play();
+    if (p) p.then(() => { st.refused = false; }, e => { if (e.name === 'NotAllowedError') { st.refused = true; draw(st); } }); // battery saving on a phone: the still stays
   }
 
   // =====================================================================================================
   // Claude & Co.: each staff member clocks in at the terminal, then gets printed onto the stage line by line
   // =====================================================================================================
   const STAFF = [ // names and jobs as in Projects/Claude Guide/staff.js
-    ['fable', 'Fable 5.2', 'Chief Scientist'], ['opus', 'Opus 5.5', 'Senior Architect'], ['sonnet', 'Sonnet 5.5', 'Lead Builder'],
+    ['fable', 'Fable 5.2', 'Chief Scientist'], ['opus', 'Opus 5.6', 'Senior Architect'], ['sonnet', 'Sonnet 5.6', 'Lead Builder'],
     ['haiku', 'Haiku 5.5', 'Runner'], ['librarian', 'The Librarian', 'Explore subagent'], ['planner', 'The Planner', 'Plan subagent'],
     ['generalist', 'The Generalist', 'General-purpose subagent'], ['clone', 'The Clone', 'Forked subagent'],
     ['helpdesk', 'The Help Desk', 'Claude Code Guide subagent'], ['crewboss', 'The Crew Boss', 'Agent teams & workflows'],
@@ -225,11 +324,17 @@
   // =====================================================================================================
   const DRAW = { uh: drawUH, cc: drawCC };
   const PERIOD = { uh: UH_T, cc: CC_T };
-  const STILL = { uh: 17, cc: 2 }; // the wordmark with Cicero's lost cart; Fable clocked in
+  const STILL = { uh: 3.6, cc: 2 }; // Cicero's report, stamped; Fable clocked in
   const stages = [];
   const reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   let clock = 0, last = null, fixed = null;
-  function timeFor(st) { return fixed !== null ? fixed : reduce.matches ? STILL[st.show] : clock; }
+  function timeFor(st) {
+    if (fixed !== null) return fixed;
+    if (reduce.matches) return STILL[st.show];
+    if (st.show !== 'uh') return clock;
+    const f = filmClock(st);
+    return f !== null ? f : st.refused || st.noFilm ? STILL.uh : FILM_START; // waiting for the film: its first picture, with a report still to be typed
+  }
   function draw(st) { if (st.W > 0 && st.H > 0) DRAW[st.show](st, timeFor(st)); }
   function redrawAll() { for (const st of stages) draw(st); }
   function mount(canvas, show) {
@@ -243,7 +348,14 @@
       draw(st);
     };
     if (window.ResizeObserver) new ResizeObserver(size).observe(canvas); else window.addEventListener('resize', size);
-    if (window.IntersectionObserver) new IntersectionObserver(es => { st.visible = es[es.length - 1].isIntersecting; }).observe(canvas);
+    if (window.IntersectionObserver) new IntersectionObserver(es => { st.visible = es[es.length - 1].isIntersecting; if (st.film) runFilm(st); }).observe(canvas);
+    if (show === 'uh') {
+      st.noFilm = !!(navigator.connection && navigator.connection.saveData);
+      const near = () => { if (!window.IntersectionObserver) return startFilm(st);
+        const o = new IntersectionObserver(es => { if (es[es.length - 1].isIntersecting) { o.disconnect(); startFilm(st); } }, { rootMargin: '500px' }); o.observe(canvas); };
+      if (document.readyState === 'complete') near(); else window.addEventListener('load', near);
+      st.wake = near;
+    }
     stages.push(st);
     size();
     return st;
@@ -251,12 +363,15 @@
   function tick(now) {
     if (last !== null) clock += Math.min((now - last) / 1000, 0.1); // after a hidden tab, carry on where it was
     last = now;
-    if (fixed === null && !reduce.matches) for (const st of stages) if (st.visible) draw(st);
+    if (fixed === null && !reduce.matches) for (const st of stages) if (st.visible) {
+      if (st.show !== 'uh') draw(st);
+      else if (st.film && !st.film.paused && performance.now() - st.filmSeen > 250 && st.film.currentTime !== st.filmAt) { st.filmAt = st.film.currentTime; draw(st); }
+    }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
   if (window.MutationObserver) new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  if (reduce.addEventListener) reduce.addEventListener('change', redrawAll);
+  if (reduce.addEventListener) reduce.addEventListener('change', () => { for (const st of stages) if (st.show === 'uh') { if (st.film) runFilm(st); else if (!reduce.matches) st.wake(); } redrawAll(); });
 
   // For checks (check-motion.js): freeze every card at a time, draw one card at a time, or go back to playing
   window.CardMotion = {
@@ -264,7 +379,7 @@
     setTime(t) { fixed = t; redrawAll(); },
     drawOne(i, t) { const st = stages[i], keep = fixed; fixed = t; draw(st); fixed = keep; return st.probe; },
     play() { fixed = null; },
-    restart() { clock = 0; },
+    restart() { clock = 0; for (const st of stages) if (st.film) st.film.currentTime = 0; },
   };
   document.querySelectorAll('canvas[data-motion]').forEach(c => mount(c, c.getAttribute('data-motion')));
 
