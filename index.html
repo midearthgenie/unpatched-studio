@@ -171,6 +171,14 @@
   }
   @media (min-width: 600px) and (max-width: 860px) { .show-green .stage { height: 236px; } } /* one wide card per row: the painted scenes need the height, or people lose the tops of their heads */
   @media (max-width: 640px) { .watch-halves { grid-template-columns: 1fr; } } /* tablets keep the two halves side by side */
+
+  /* The film's own band, above the row */
+  .film { display: grid; grid-template-columns: 1.55fr 1fr; gap: 36px; align-items: center; margin: 0 0 40px; }
+  .film .cover-pic { margin: 0; aspect-ratio: 16 / 9; }
+  .film h3 { font-size: 34px; line-height: 1.12; margin: 0 0 12px; text-wrap: balance; }
+  .film p { margin: 0 0 18px; }
+  .film .kicker { margin: 0 0 8px; }
+  @media (max-width: 860px) { .film { grid-template-columns: 1fr; gap: 16px; } .film h3 { font-size: 26px; } }
 </style>
 </head>
 <body>
@@ -196,10 +204,25 @@
   <main>
   <section class="watch wrap" aria-labelledby="start">
     <h2 id="start">Start here</h2>
+    <div class="film">
+      <a class="cover" href="https://www.youtube.com/watch?v=FbbqC3ao3B8" aria-label="Watch The Unluckiest Family in History on YouTube">
+        <span class="cover-pic"><img src="images/watch-film.webp" width="1100" height="619" alt="Cicero Patch glares at you as an elephant's foot comes down over his cabbage cart. The stamp says: Cause, elephant" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="8 minutes 29 seconds">8:29</span></span></span>
+      </a>
+      <div>
+        <p class="kicker tone-green">unPatched History, the film</p>
+        <h3>The Unluckiest Family in History</h3>
+        <p>Eleven cabbage carts, 4,500 years, and always a good place to park. Then something enormous comes down the road.</p>
+        <a class="btn btn-green" href="https://www.youtube.com/watch?v=FbbqC3ao3B8">Watch the film</a>
+      </div>
+    </div>
     <div class="watch-halves">
       <div>
-        <p class="kicker tone-green">unPatched History</p>
+        <p class="kicker tone-green">unPatched History, the Shorts</p>
         <div class="covers">
+          <a class="cover" href="https://www.youtube.com/shorts/MUIt9lJTIf0">
+            <span class="cover-pic"><img src="images/watch-christmas.webp" width="400" height="711" alt="A worried boy in a red cap holds a ship's tiller at night" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="1 minute 32 seconds">1:32</span></span></span>
+            Never Let the Kid Steer Columbus's Ship
+          </a>
           <a class="cover" href="https://www.youtube.com/shorts/lUiDtKXG8hI">
             <span class="cover-pic"><img src="images/watch-cat.webp" width="400" height="711" alt="A sweating archer takes aim, with a very calm cat in the way" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="1 minute 22 seconds">1:22</span></span></span>
             Would You Shoot the Cat?
@@ -207,10 +230,6 @@
           <a class="cover" href="https://www.youtube.com/shorts/LouIHN8fHzs">
             <span class="cover-pic"><img src="images/watch-dancing-plague.webp" width="400" height="711" alt="Sauerkraut Patch, unimpressed, next to a drum" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="1 minute 11 seconds">1:11</span></span></span>
             The Dancing Plague Was Real
-          </a>
-          <a class="cover" href="https://www.youtube.com/shorts/NdowWWv0Ju0">
-            <span class="cover-pic"><img src="images/watch-roman-empire.webp" width="400" height="711" alt="A rich Roman shouting a bid with his hand in the air" decoding="async"><span class="cover-time"><svg viewBox="0 0 11 12" aria-hidden="true" fill="currentColor"><path d="M1 1v10l9.5-5z"/></svg><span aria-label="1 minute 42 seconds">1:42</span></span></span>
-            You Just Bought the Roman Empire
           </a>
         </div>
       </div>
