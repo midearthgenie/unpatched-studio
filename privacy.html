@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | unPatched Studio</title>
+<meta name="description" content="What unpatched.studio and the unPatched Uploader do with data, and how to have yours deleted.">
+<meta name="theme-color" content="#f4efe4">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<script>
+  // Pick the theme before the page draws, so it never flashes the wrong colors.
+  // A choice saved by the toggle wins; otherwise follow the visitor's device setting.
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = saved ? saved === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f4efe4; --card: #fbf8f1; --line: #d8cfbd; --ink: #2b2620; --muted: #6b604f;
+    --outline: #2b2620; --grid: rgba(43, 38, 32, .045); --hover: #fff;
+    --green: #5b8f3f; --green-dark: #47722f; --green-light: #9ccf6c; --green-band: #e3ecd3; --green-text: #5b8f3f;
+    --coral: #c9673f; --coral-dark: #a5502f; --coral-band: #f4e4d9; --coral-text: #c9673f;
+    --display: "Arial Black", "Arial Bold", Gadget, sans-serif;
+    --body: Bahnschrift, "DIN Alternate", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  /* Dark theme, look C "Charcoal" (picked 2026-12-02): plain near-black and gray. Cartoon outlines (wordmark, buttons) stay dark. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #131313; --card: #1f1f1f; --line: #363636; --ink: #f1f1f1; --muted: #ababab;
+    --outline: #000; --grid: rgba(255, 255, 255, .03); --hover: rgba(255, 255, 255, .08);
+    --green-band: #26321f; --green-text: #93c86c;
+    --coral-band: #3b2720; --coral-text: #e88c64;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.5;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* Top bar */
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; max-width: 1180px; margin: 0 auto; }
+  .bar a { text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; }
+  .bar img { width: 36px; height: 36px; }
+  .bar-end { display: flex; align-items: center; gap: 18px; }
+  .bar-mail { color: var(--muted); }
+  .bar-mail:hover { color: var(--ink); }
+
+  /* Light / dark toggle: shows the moon in light mode, the sun in dark mode */
+  .theme-toggle { width: 44px; height: 44px; margin: -4px 0; /* big enough to tap, without making the bar taller */
+    padding: 0; border-radius: 50%; border: 3px solid var(--line); background: var(--card);
+    color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .theme-toggle:focus-visible { outline: 3px solid var(--green-light); outline-offset: 2px; }
+  .theme-toggle svg { width: 22px; height: 22px; }
+  .icon-sun, :root[data-theme="dark"] .icon-moon { display: none; }
+  :root[data-theme="dark"] .icon-sun { display: block; }
+  html:not([data-theme]) .theme-toggle { display: none; } /* no JavaScript: no toggle */
+
+  /* Plain words, one column. Same colors, letters and top bar as the front page */
+  .words { max-width: 740px; padding-top: 28px; }
+  .words h1 { font-family: var(--display); font-size: clamp(34px, 7vw, 52px); line-height: 1.05; margin: 0 0 8px; }
+  .words h2 { font-size: 28px; line-height: 1.15; margin: 40px 0 10px; }
+  .words p, .words ul { margin: 0 0 14px; }
+  .words ul { padding-left: 1.2em; }
+  .words li { margin: 0 0 8px; }
+  .words a { color: var(--green-text); font-weight: 700; }
+  .date { color: var(--muted); }
+  footer { text-align: center; padding-top: 30px; padding-bottom: 46px; color: var(--muted); font-size: 15px; }
+  footer p { margin: 4px 0; }
+  .fine { font-size: 13px; }
+  @media (max-width: 860px) {
+    .wrap { padding-left: 20px; padding-right: 20px; }
+    .bar .bar-mail { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <a href="./"><img src="images/icon-cabbage.webp" alt="" width="36" height="36">unpatched.studio</a>
+    <div class="bar-end">
+      <a class="bar-mail" href="mailto:hello@unpatched.studio">hello@unpatched.studio</a>
+      <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.3" fill="currentColor" stroke="none"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="words wrap">
+    <h1>Privacy</h1>
+    <p class="date">Last updated 26 December 2026</p>
+    <p>This page is about two things: this website, and the unPatched Uploader, a small program unPatched Studio uses to post its own videos.</p>
+
+    <h2>This website</h2>
+    <ul>
+      <li>There is nothing to sign up for. We don't use cookies, ads or visitor tracking.</li>
+      <li>If you press the light and dark button, your choice is saved on your own device. We never see it.</li>
+      <li>GitHub hosts the site and logs visitors' internet (IP) addresses for security. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
+      <li>Our links lead to YouTube, Instagram, TikTok and Facebook. Each has its own privacy rules.</li>
+      <li>If you email us, our email provider stores your message. We use it and your address to answer you, and for nothing else.</li>
+    </ul>
+
+    <h2>The unPatched Uploader</h2>
+    <ul>
+      <li>Only unPatched Studio uses it. Nobody else can sign in to it.</li>
+      <li>It puts our own videos on our own Facebook Page, then reads the Page's list of posts to check that each video went out on time.</li>
+      <li>It doesn't collect or keep anything about the people who watch, follow, like or comment.</li>
+      <li>On our own computer it keeps a list of our uploads and Facebook's permission to post to our Page.</li>
+    </ul>
+
+    <h2>Sharing</h2>
+    <p>We don't sell your data or share it with anyone. Our videos go to Facebook, because that's where they are posted.</p>
+
+    <h2 id="delete">Have your data deleted</h2>
+    <p>Email <a href="mailto:hello@unpatched.studio?subject=Delete%20my%20data">hello@unpatched.studio</a> with the subject "Delete my data". We'll delete your emails to us within 30 days and tell you when it's done.</p>
+    <p>The uploader holds nothing about you, so there is nothing to delete there.</p>
+  </main>
+
+  <footer class="wrap">
+    <p>© 2026 unPatched Studio</p>
+    <p class="fine">Claude &amp; Co. is an independent series. It isn't made, endorsed or sponsored by Anthropic. "Claude" is a trademark of Anthropic.</p>
+  </footer>
+
+  <script>
+    // The sun/moon button: flip the theme and remember the choice on this device.
+    (function () {
+      var root = document.documentElement;
+      var btn = document.querySelector('.theme-toggle');
+      var barColor = document.querySelector('meta[name="theme-color"]');
+      function show(theme) {
+        var dark = theme === 'dark';
+        root.setAttribute('data-theme', theme);
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        btn.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+        barColor.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
+      }
+      function saved() { try { return localStorage.getItem('theme'); } catch (e) { return null; } }
+      show(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        show(next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+      // Until the visitor presses the toggle, follow their device if it switches (for example, dark mode at sunset).
+      if (window.matchMedia) {
+        var device = matchMedia('(prefers-color-scheme: dark)');
+        var follow = function (e) { if (!saved()) show(e.matches ? 'dark' : 'light'); };
+        if (device.addEventListener) device.addEventListener('change', follow); else if (device.addListener) device.addListener(follow);
+      }
+    })();
+  </script>
+</body>
+</html>
